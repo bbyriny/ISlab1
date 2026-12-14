@@ -43,7 +43,14 @@ dist/
 .gradle/
 backend/bin/
 backend/build/
-# real DB credentials; copy application.properties.example to application.properties
 backend/src/main/resources/application.properties
 .env
 *.log
+/compose.yaml
+/json/
+/jmeter/
+.env.*
+!.env.example
+*.jtl
+*.hprof
+*.tmp

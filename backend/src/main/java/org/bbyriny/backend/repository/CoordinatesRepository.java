@@ -7,4 +7,5 @@ import org.bbyriny.backend.entity.Coordinates;
 @Repository
 public interface CoordinatesRepository extends JpaRepository<Coordinates, Long> {
 
+    boolean existsByXAndYAndIdNot(long x, Integer y, Long id);
 }

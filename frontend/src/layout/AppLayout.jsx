@@ -4,6 +4,8 @@ import VisualPage from '../pages/Visual/VisualPage.jsx';
 import FindPage from '../pages/Find/FindPage.jsx';
 import SpecialPage from '../pages/Special/SpecialPage.jsx';
 import HelperPage from '../pages/Helper/HelperPage.jsx';
+import ImportPage from '../pages/Import/ImportPage.jsx';
+import { authApi } from '../api.js';
 import './AppLayout.css';
 
 const MENU = [
@@ -14,6 +16,7 @@ const MENU = [
             { path: '/visual', label: 'Визуализация' },
             { path: '/find', label: 'Поиск по ID' },
             { path: '/special', label: 'Специальные операции' },
+            { path: '/import', label: 'Импорт и история' },
         ],
     },
     {
@@ -39,7 +42,7 @@ function useHashPath() {
     return path;
 }
 
-export default function AppLayout() {
+export default function AppLayout({ user, onLogout }) {
     const path = useHashPath();
 
     let page;
@@ -55,6 +58,9 @@ export default function AppLayout() {
             break;
         case '/special':
             page = <SpecialPage />;
+            break;
+        case '/import':
+            page = <ImportPage user={user} />;
             break;
         case '/coordinates':
         case '/caves':
@@ -78,6 +84,18 @@ export default function AppLayout() {
         <div className="shell">
             <header className="topbar">
                 <div className="brand">Дракончики</div>
+                <span className="muted">
+                    {user.username} ({user.role === 'ADMIN' ? 'администратор' : 'пользователь'})
+                </span>
+                <button
+                    className="btn btn-small"
+                    onClick={async () => {
+                        await authApi.logout();
+                        onLogout();
+                    }}
+                >
+                    Выйти
+                </button>
             </header>
 
             <nav className="sidebar">

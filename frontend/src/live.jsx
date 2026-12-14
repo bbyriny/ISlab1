@@ -29,7 +29,7 @@ export function LiveProvider({ children }) {
                 setConnected(true);
                 client.subscribe('/topic/dragons', (m) => emit('dragons', JSON.parse(m.body)));
                 client.subscribe('/topic/helpers', (m) => emit('helpers', JSON.parse(m.body)));
-                // после переподключения просим экраны обновить данные
+                client.subscribe('/topic/imports', (m) => emit('imports', m.body));
                 if (!first) emit('resync', {});
                 first = false;
             },

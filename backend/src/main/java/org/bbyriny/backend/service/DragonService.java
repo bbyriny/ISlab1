@@ -3,6 +3,7 @@ package org.bbyriny.backend.service;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.bbyriny.backend.dto.DragonEvent;
 import org.bbyriny.backend.dto.DragonRequest;
@@ -89,7 +90,7 @@ public class DragonService {
                 .orElseThrow(() -> new NotFoundException("Дракон с id=" + id + " не найден"));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Dragon create(DragonRequest request) {
         Dragon dragon = new Dragon();
         applyRequest(dragon, request);
@@ -98,7 +99,7 @@ public class DragonService {
         return saved;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Dragon update(Long id, DragonRequest request) {
         Dragon dragon = getById(id);
         applyRequest(dragon, request);
@@ -108,9 +109,18 @@ public class DragonService {
     }
 
     private void applyRequest(Dragon dragon, DragonRequest request) {
+        long self = dragon.getId() == null ? 0 : dragon.getId();
+        if (dragonRepository.existsByNameAndIdNot(request.name(), self)) {
+            throw new ConflictException("Дракон с именем \"" + request.name() + "\" уже существует");
+        }
+        Coordinates coordinates = coordinatesRepository.findById(request.coordinatesId())
+                .orElseThrow(() -> new NotFoundException("Координаты с id=" + request.coordinatesId() + " не найдены"));
+        if (dragonRepository.existsByCoordinatesIdAndIdNot(coordinates.getId(), self)) {
+            throw new ConflictException("В точке (" + coordinates.getX() + ", " + coordinates.getY()
+                    + ") уже находится другой дракон");
+        }
         dragon.setName(request.name());
-        dragon.setCoordinates(coordinatesRepository.findById(request.coordinatesId())
-                .orElseThrow(() -> new NotFoundException("Координаты с id=" + request.coordinatesId() + " не найдены")));
+        dragon.setCoordinates(coordinates);
         dragon.setCave(caveRepository.findById(request.caveId())
                 .orElseThrow(() -> new NotFoundException("Пещера с id=" + request.caveId() + " не найдена")));
         dragon.setKiller(request.killerId() == null ? null : personRepository.findById(request.killerId())
@@ -180,7 +190,7 @@ public class DragonService {
                 .orElseThrow(() -> new NotFoundException("Драконов нет"));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public Dragon kill(KillDragonRequest request) {
         Dragon dragon = getById(request.dragonId());
         if (dragon.getKiller() != null) {

@@ -1,0 +1,23 @@
+.import-form {
+    align-items: stretch;
+}
+
+.import-form input,
+.import-form .btn {
+    margin-top: 0;
+}
+
+.import-form .btn {
+    height: auto;
+}
+
+.cache-logging {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cache-logging input {
+    width: auto;
+    margin: 0;
+}

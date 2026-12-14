@@ -8,4 +8,6 @@ import org.bbyriny.backend.entity.Person;
 public interface PersonRepository extends JpaRepository<Person, Long> {
 
     boolean existsByLocationId(Long id);
+
+    boolean existsByPassportIDAndIdNot(String passportID, Long id);
 }

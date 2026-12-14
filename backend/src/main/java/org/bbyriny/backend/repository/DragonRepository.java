@@ -35,8 +35,12 @@ public interface DragonRepository extends JpaRepository<Dragon, Long> {
 
     Optional<Dragon> findFirstByAge(Long age);
 
+    boolean existsByNameAndIdNot(String name, Long id);
+    boolean existsByCoordinatesIdAndIdNot(Long coordinatesId, Long id);
+
     boolean existsByCoordinatesId(Long id);
     boolean existsByCaveId(Long id);
     boolean existsByKillerId(Long id);
     boolean existsByHeadId(Long id);
+
 }

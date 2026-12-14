@@ -3,9 +3,11 @@ package org.bbyriny.backend.service;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.bbyriny.backend.dto.HelperEvent;
 import org.bbyriny.backend.entity.*;
+import org.bbyriny.backend.exception.ConflictException;
 import org.bbyriny.backend.exception.NotFoundException;
 import org.bbyriny.backend.exception.ObjectUsedException;
 import org.bbyriny.backend.repository.*;
@@ -76,9 +78,13 @@ public class HelperService {
                 new NotFoundException("Локация не найдена"));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Coordinates createCoordinate(Coordinates value) {
-        Coordinates r=coordinatesRepository.save(value);
+        checkCoordinatesFree(value, 0L);
+        Coordinates fresh = new Coordinates();
+        fresh.setX(value.getX());
+        fresh.setY(value.getY());
+        Coordinates r=coordinatesRepository.save(fresh);
         helper("CREATED","coordinates",r.getId());
         return r;
     }
@@ -94,8 +100,9 @@ public class HelperService {
         helper("CREATED","head",r.getId());
         return r;
     }
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Person createPerson(Person value) {
+        checkPassportFree(value, 0L);
         if (value.getLocation() != null) {
             value.setLocation(value.getLocation().getId() == null
                     ? null
@@ -112,9 +119,10 @@ public class HelperService {
         return r;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Coordinates updateCoordinate(Long id, Coordinates value) {
         Coordinates target=coordinate(id);
+        checkCoordinatesFree(value, id);
         target.setX(value.getX());
         target.setY(value.getY());
         Coordinates r=coordinatesRepository.save(target);
@@ -137,9 +145,10 @@ public class HelperService {
         helper("UPDATED","head",r.getId());
         return r;
     }
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Person updatePerson(Long id, Person value) {
         Person target=person(id);
+        checkPassportFree(value, id);
         target.setName(value.getName());
         target.setEyeColor(value.getEyeColor());
         target.setHairColor(value.getHairColor());
@@ -199,6 +208,18 @@ public class HelperService {
             throw new ObjectUsedException("Локация используется одним или несколькими людьми.");
         }
         locationRepository.deleteById(id); helper("DELETED","location",id);
+    }
+
+    private void checkCoordinatesFree(Coordinates value, Long self) {
+        if (coordinatesRepository.existsByXAndYAndIdNot(value.getX(), value.getY(), self)) {
+            throw new ConflictException("Координаты (" + value.getX() + ", " + value.getY() + ") уже существуют");
+        }
+    }
+
+    private void checkPassportFree(Person value, Long self) {
+        if (value.getPassportID() != null && personRepository.existsByPassportIDAndIdNot(value.getPassportID(), self)) {
+            throw new ConflictException("Человек с passportID \"" + value.getPassportID() + "\" уже существует");
+        }
     }
 
     private void helper(String type, String entity, Long id) {

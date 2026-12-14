@@ -21,17 +21,22 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    compileOnly 'jakarta.servlet:jakarta.servlet-api' // для AuthInterceptor (HttpServletRequest); в war не попадает
+    compileOnly 'jakarta.servlet:jakarta.servlet-api'
     providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat-runtime'
-    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'com.alibaba:druid:1.2.28'
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+    implementation 'org.hibernate.orm:hibernate-jcache'
+    implementation('org.ehcache:ehcache:3.11.1') {
+        capabilities {
+            requireCapability('org.ehcache:ehcache-jakarta')
+        }
+    }
+    implementation platform('software.amazon.awssdk:bom:2.31.54')
+    implementation 'software.amazon.awssdk:s3'
+    implementation 'software.amazon.awssdk:url-connection-client'
     runtimeOnly 'org.postgresql:postgresql'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-}
-
-tasks.named('test') {
-    useJUnitPlatform()
+    implementation 'org.springframework.security:spring-security-crypto'
 }
